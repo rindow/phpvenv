@@ -123,7 +123,7 @@ function Get-VSVersion {
         '7.0' = 'VC14'; '7.1' = 'VC14'
         '7.2' = 'VC15'; '7.3' = 'VC15'; '7.4' = 'vc15'
         '8.0' = 'vs16'; '8.1' = 'vs16'; '8.2' = 'vs16'; '8.3' = 'vs16'
-        '8.4' = 'vs17'; '8.5' = 'vs17'
+        '8.4' = 'vs17'; '8.5' = 'vs17'; '8.6' = 'vs18'
     }
     if ($map.ContainsKey($MajorMinor)) { return $map[$MajorMinor] }
     throw "Unsupported PHP series: $MajorMinor"
@@ -288,7 +288,8 @@ function Install-PHPVersion {
         $phpIni = Join-Path $installDir "php.ini"
         if (Test-Path $phpIniProd) {
             Copy-Item $phpIniProd $phpIni -Force
-            $extensionDir = Join-Path $installDir "ext"
+            # $extensionDir = Join-Path $installDir "ext"
+            $extensionDir = "ext"
             try {
                 (Get-Content $phpIni) -replace '^extension_dir = "./"', "extension_dir = `"$extensionDir`"" |
                     Set-Content $phpIni -Encoding ASCII
@@ -429,17 +430,17 @@ Commands:
   help                    Show this help
 
 Options (for install/use):
-  -Arch x64|x86           Architecture (default: x64)
-  -ThreadSafe <true|false> Thread safe build (default: false for nts)
-  -Timezone <zone>        Set timezone in php.ini (default: UTC)
-  -Force                  Force reinstall
+  --arch|-Arch x64|x86          Architecture (default: x64)
+  --ts|-ThreadSafe <true|false> Thread safe build (default: false for nts)
+  --tz|-Timezone <zone>         Set timezone in php.ini (default: UTC)
+  --force|-Force                Force reinstall
 
 Examples:
-  .\bin\pvm.ps1 install 8.5
-  .\bin\pvm.ps1 install 8.4 -Arch x64 -ThreadSafe false
-  .\bin\pvm.ps1 use 8.5
-  .\bin\pvm.ps1 list
-  .\bin\pvm.ps1 path 8.5
+  pvm install 8.5
+  pvm install 8.4 --arch x64 --ts false
+  pvm use 8.5
+  pvm list
+  pvm path 8.5
 "@
 }
 
@@ -474,7 +475,7 @@ function Parse-Args {
                 }
                 continue
             }
-            '^(-Timezone|--timezone)$' { if ($i+1 -lt $RemainingArgs.Count) { $i++; $opts.Timezone = $RemainingArgs[$i] }; continue }
+            '^(-Timezone|--tz|--timezone)$' { if ($i+1 -lt $RemainingArgs.Count) { $i++; $opts.Timezone = $RemainingArgs[$i] }; continue }
             '^(-Force|--force)$' { $opts.Force = $true; continue }
             '^(-NoPath|--no-path)$' { $opts.NoPath = $true; continue }
             default {
